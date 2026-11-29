@@ -485,6 +485,7 @@ private fun DettaglioRichiesta(sessione: Sessione, id: Int, solaLettura: Boolean
             avviso?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (r.puoDecidere && !solaLettura) {
                 OutlinedTextField(motivo, { motivo = it }, label = { Text(stringResource(R.string.motivazione_obbligatoria)) },
+                    supportingText = { Text(stringResource(R.string.motivazione_visibile_studente)) },
                     modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(true to R.string.approva, false to R.string.respingi).forEach { (approva, testo) ->

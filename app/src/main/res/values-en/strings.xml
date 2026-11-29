@@ -49,6 +49,7 @@
     <string name="nessun_parere">No opinions.</string>
     <string name="decisione">Decision: %1$s</string>
     <string name="motivazione_obbligatoria">Reason (required)</string>
+    <string name="motivazione_visibile_studente">The student will see it too, on their tablet.</string>
     <string name="approva">Approve</string>
     <string name="respingi">Reject</string>
     <string name="approva_spiegazione">If you approve, the app is allowed only on this student\'s tablet. The decision is logged.</string>
