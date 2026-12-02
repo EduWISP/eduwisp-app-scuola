@@ -73,4 +73,6 @@
         <item quantity="other">%d pareri della famiglia</item>
     </plurals>
     <string name="nome_corto">Scuola</string>
+    <string name="mostra">Mostra</string>
+    <string name="nascondi">Nascondi</string>
 </resources>

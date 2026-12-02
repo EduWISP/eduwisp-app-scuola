@@ -73,4 +73,6 @@
         <item quantity="other">%d family opinions</item>
     </plurals>
     <string name="nome_corto">School</string>
+    <string name="mostra">Show</string>
+    <string name="nascondi">Hide</string>
 </resources>
