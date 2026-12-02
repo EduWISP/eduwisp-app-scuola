@@ -2,6 +2,7 @@
 
 ## Non rilasciato / Unreleased
 
+- Sblocco per la classe: app e durata si scelgono sempre, niente di già selezionato. / *App and duration must be chosen explicitly.*
 - «Mostra» per rileggere la password. / *Show password.*
 - Nome corto «Scuola» sotto l'icona e icona propria, diversa dalle altre app EduWISP. / *Short launcher name and its own icon.*
 - Richieste di app: sotto la motivazione, l'avviso che la vede anche lo studente sul suo tablet (ADR-0023). / *Teachers are told the student sees the reason.*

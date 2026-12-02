@@ -401,8 +401,9 @@ private fun statoTablet(t: Tablet?): String = when {
 
 @Composable
 private fun DialogoSblocco(c: Classe, onAnnulla: () -> Unit, onSblocca: (Int, Int) -> Unit) {
-    var app by remember { mutableStateOf(c.appSbloccabili.first().id) }
-    var minuti by remember { mutableStateOf(c.durateMinuti.firstOrNull { it == 60 } ?: c.durateMinuti.first()) }
+    // Niente di già scelto: il docente dice quale app e per quanto tempo serve.
+    var app by remember { mutableStateOf<Int?>(null) }
+    var minuti by remember { mutableStateOf<Int?>(null) }
     AlertDialog(
         onDismissRequest = onAnnulla,
         title = { Text(stringResource(R.string.sblocca_per_lezione)) },
@@ -412,6 +413,7 @@ private fun DialogoSblocco(c: Classe, onAnnulla: () -> Unit, onSblocca: (Int, In
                     FilterChip(selected = a.id == app, onClick = { app = a.id }, label = { Text(a.nome) })
                 }
                 Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.per_quanto))
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     c.durateMinuti.forEach { m ->
                         FilterChip(selected = m == minuti, onClick = { minuti = m }, label = { Text(if (m < 60) "$m min" else "${m / 60} h") })
@@ -420,7 +422,13 @@ private fun DialogoSblocco(c: Classe, onAnnulla: () -> Unit, onSblocca: (Int, In
                 Text(stringResource(R.string.sblocco_spiegazione), style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { Button(onClick = { onSblocca(app, minuti) }) { Text(stringResource(R.string.sblocca)) } },
+        confirmButton = {
+            Button(enabled = app != null && minuti != null, onClick = {
+                val a = app
+                val m = minuti
+                if (a != null && m != null) onSblocca(a, m)
+            }) { Text(stringResource(R.string.sblocca)) }
+        },
         dismissButton = { TextButton(onClick = onAnnulla) { Text(stringResource(R.string.annulla)) } },
     )
 }

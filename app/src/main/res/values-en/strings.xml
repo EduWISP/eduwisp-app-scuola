@@ -75,4 +75,5 @@
     <string name="nome_corto">School</string>
     <string name="mostra">Show</string>
     <string name="nascondi">Hide</string>
+    <string name="per_quanto">How long is it needed?</string>
 </resources>
