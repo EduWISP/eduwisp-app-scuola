@@ -72,4 +72,5 @@
         <item quantity="one">%d family opinion</item>
         <item quantity="other">%d family opinions</item>
     </plurals>
+    <string name="nome_corto">School</string>
 </resources>
