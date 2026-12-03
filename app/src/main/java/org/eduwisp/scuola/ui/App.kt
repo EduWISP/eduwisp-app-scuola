@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -101,6 +102,7 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
     var server by remember { mutableStateOf(sessione.server) }
     var utente by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var mostraPassword by remember { mutableStateOf(false) }
     var errore by remember { mutableStateOf<String?>(null) }
     var attesa by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -111,7 +113,12 @@ private fun Accesso(sessione: Sessione, onFatto: () -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
         OutlinedTextField(utente, { utente = it }, label = { Text(stringResource(R.string.utente)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(password, { password = it }, label = { Text(stringResource(R.string.password)) }, singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
+            visualTransformation = if (mostraPassword) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                TextButton(onClick = { mostraPassword = !mostraPassword }) {
+                    Text(stringResource(if (mostraPassword) R.string.nascondi else R.string.mostra))
+                }
+            },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
         if (server.trimEnd('/') == Sessione.SERVER_PREDEFINITO) Text(stringResource(R.string.accesso_demo))
         errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -394,8 +401,9 @@ private fun statoTablet(t: Tablet?): String = when {
 
 @Composable
 private fun DialogoSblocco(c: Classe, onAnnulla: () -> Unit, onSblocca: (Int, Int) -> Unit) {
-    var app by remember { mutableStateOf(c.appSbloccabili.first().id) }
-    var minuti by remember { mutableStateOf(c.durateMinuti.firstOrNull { it == 60 } ?: c.durateMinuti.first()) }
+    // Niente di già scelto: il docente dice quale app e per quanto tempo serve.
+    var app by remember { mutableStateOf<Int?>(null) }
+    var minuti by remember { mutableStateOf<Int?>(null) }
     AlertDialog(
         onDismissRequest = onAnnulla,
         title = { Text(stringResource(R.string.sblocca_per_lezione)) },
@@ -405,6 +413,7 @@ private fun DialogoSblocco(c: Classe, onAnnulla: () -> Unit, onSblocca: (Int, In
                     FilterChip(selected = a.id == app, onClick = { app = a.id }, label = { Text(a.nome) })
                 }
                 Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.per_quanto))
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     c.durateMinuti.forEach { m ->
                         FilterChip(selected = m == minuti, onClick = { minuti = m }, label = { Text(if (m < 60) "$m min" else "${m / 60} h") })
@@ -413,7 +422,13 @@ private fun DialogoSblocco(c: Classe, onAnnulla: () -> Unit, onSblocca: (Int, In
                 Text(stringResource(R.string.sblocco_spiegazione), style = MaterialTheme.typography.bodySmall)
             }
         },
-        confirmButton = { Button(onClick = { onSblocca(app, minuti) }) { Text(stringResource(R.string.sblocca)) } },
+        confirmButton = {
+            Button(enabled = app != null && minuti != null, onClick = {
+                val a = app
+                val m = minuti
+                if (a != null && m != null) onSblocca(a, m)
+            }) { Text(stringResource(R.string.sblocca)) }
+        },
         dismissButton = { TextButton(onClick = onAnnulla) { Text(stringResource(R.string.annulla)) } },
     )
 }
