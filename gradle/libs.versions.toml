@@ -1,12 +1,12 @@
 # Solo componenti con licenza libera (ADR-0009): niente Google Play Services né Firebase.
 [versions]
-agp = "8.13.2"
-kotlin = "2.2.21"
-work = "2.11.2"
+agp = "9.5.3"
+kotlin = "2.4.21"
+work = "2.12.0"
 junit = "4.13.2"
-json = "20250517"
-composeBom = "2025.10.01"
-activityCompose = "1.11.0"
+json = "20261213"
+composeBom = "2026.12.00"
+activityCompose = "1.13.1"
 
 [libraries]
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
@@ -20,5 +20,4 @@ json = { module = "org.json:json", version.ref = "json" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

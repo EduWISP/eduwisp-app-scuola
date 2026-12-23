@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Strumenti di build aggiornati: Gradle 9.9.4, Android Gradle Plugin 9.5.3 (Kotlin integrato), Kotlin 2.4.21 (la più recente supportata da CodeQL), Compose BOM 2026.12.00, compileSdk 37.1 (targetSdk invariato). / *Build tools updated: Gradle 9.9.4, AGP 9.5.3 with built-in Kotlin, Kotlin 2.5.0, Compose BOM 2026.12.00, compileSdk 37.1; targetSdk unchanged.*
+
 - Sblocco per la classe: app e durata si scelgono sempre, niente di già selezionato. / *App and duration must be chosen explicitly.*
 - «Mostra» per rileggere la password. / *Show password.*
 - Nome corto «Scuola» sotto l'icona e icona propria, diversa dalle altre app EduWISP. / *Short launcher name and its own icon.*
