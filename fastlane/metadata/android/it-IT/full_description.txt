@@ -13,6 +13,6 @@ Privacy prima di tutto:
 • le notifiche dicono solo quante richieste sono in attesa, senza nomi;
 • nessuna pubblicità, nessuna statistica, nessun servizio di terzi.
 
-Ti serve l'indirizzo del server EduWISP del tuo istituto e le tue credenziali. Per provarla c'è la demo con soli dati inventati: server https://demo.eduwisp.org, utente demo, password demo (sola lettura).
+Ti serve l'indirizzo del server EduWISP del tuo istituto e le tue credenziali. Per provarla c'è la demo con soli dati inventati: server https://demo-school.eduwisp.org, utente demo, password demo (sola lettura).
 
 Software libero (AGPL-3.0): https://github.com/EduWISP/eduwisp-app-scuola · Documentazione: https://eduwisp.org/docs/

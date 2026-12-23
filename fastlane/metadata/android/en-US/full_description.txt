@@ -13,6 +13,6 @@ Privacy first:
 • notifications only say how many requests are pending, without names;
 • no ads, no analytics, no third-party services.
 
-You need your school's EduWISP server address and your credentials. To try it there is a demo with fictitious data only: server https://demo.eduwisp.org, user demo, password demo (read-only).
+You need your school's EduWISP server address and your credentials. To try it there is a demo with fictitious data only: server https://demo-school.eduwisp.org, user demo, password demo (read-only).
 
 Free software (AGPL-3.0): https://github.com/EduWISP/eduwisp-app-scuola · Documentation: https://eduwisp.org/docs/

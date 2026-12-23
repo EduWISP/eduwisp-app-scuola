@@ -8,7 +8,7 @@ Il pacchetto (AAB) si firma con la **chiave di caricamento** del progetto (Play 
 
 ## Dati per la revisione
 
-- Accesso: server `https://demo.eduwisp.org`, utente `demo`, password `demo` (sola lettura, dati inventati).
+- Accesso: server `https://demo-school.eduwisp.org`, utente `demo`, password `demo` (sola lettura, dati inventati).
 - Informativa privacy: <https://eduwisp.org/docs/sicurezza-privacy/app-scuola/> (inglese: <https://eduwisp.org/docs/en/security-privacy/app-school/>).
 - Categoria: Istruzione. Destinatari: adulti (personale della scuola), **non** bambini.
 - Pubblicità: no. Acquisti: no.
