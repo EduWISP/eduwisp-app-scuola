@@ -18,7 +18,7 @@ class EduApiTest {
     private val chiamate = mutableListOf<Triple<String, String, String?>>()
     private var risposta: Pair<Int, String> = 200 to "{}"
     private var token: String? = "1.segreto"
-    private val api = EduApi("https://demo.eduwisp.org/", { token }, { 7 }) { metodo, url, t, corpo ->
+    private val api = EduApi("https://demo-school.eduwisp.org/", { token }, { 7 }) { metodo, url, t, corpo ->
         chiamate += Triple("$metodo $url", t ?: "", corpo)
         risposta
     }
@@ -29,7 +29,7 @@ class EduApiTest {
         token = null
         assertEquals(Esito.Ok("3.abc"), api.accedi("docente", "segreta", "Pixel 8"))
         val (url, bearer, corpo) = chiamate.single()
-        assertEquals("POST https://demo.eduwisp.org/api/app/v1/accedi", url)
+        assertEquals("POST https://demo-school.eduwisp.org/api/app/v1/accedi", url)
         assertEquals("", bearer)
         assertEquals("Pixel 8", JSONObject(corpo!!).getString("telefono"))
     }

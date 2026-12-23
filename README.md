@@ -13,7 +13,7 @@ App Android per docenti, coordinatori e dirigenti ([ADR-0022](https://eduwisp.or
 | Dirigente | l'**istituto** (riepilogo e tutte le classi) e tutte le richieste, senza decidere |
 | Amministratore | il **«vedi come»** in sola lettura e registrato |
 
-> 🧪 **Stato: prototipo v0.** Provata sull'emulatore Android 15 con la [demo](https://demo.eduwisp.org): utente `demo`, password `demo` (sola lettura). Test chiuso su Google Play con il gruppo [eduwisp-tester](https://groups.google.com/g/eduwisp-tester).
+> 🧪 **Stato: prototipo v0.** Provata sull'emulatore Android 15 con la [demo](https://demo-school.eduwisp.org): utente `demo`, password `demo` (sola lettura). Test chiuso su Google Play con il gruppo [eduwisp-tester](https://groups.google.com/g/eduwisp-tester).
 
 🇬🇧 *Android app for teachers, class coordinators and head teachers (ADR-0022): role-based menu from the server, classes, tablets, lesson app unlocks, app-request decisions. **Status: prototype v0**; try it with the demo (user `demo`, password `demo`, read-only).*
 

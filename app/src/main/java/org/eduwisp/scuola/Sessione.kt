@@ -41,7 +41,7 @@ class Sessione(context: Context) {
     fun esci() = prefs.edit().remove("token").remove("ruolo").remove("ultime_in_attesa").apply()
 
     companion object {
-        const val SERVER_PREDEFINITO = "https://demo.eduwisp.org"
+        const val SERVER_PREDEFINITO = "https://demo-school.eduwisp.org"
     }
 }
 
