@@ -146,3 +146,45 @@ data class Persona(val id: Int, val persona: String, val istituto: String) {
         fun da(j: JSONObject) = Persona(j.getInt("id"), j.getString("persona"), j.getString("istituto"))
     }
 }
+
+/** Segnalazione nell'elenco (ADR-0043): [studente] solo per chi la riceve. */
+data class SegnalazioneBreve(val uid: String, val tipo: String, val stato: String, val inviata: String, val studente: String?) {
+    companion object {
+        fun da(j: JSONObject) = SegnalazioneBreve(j.getString("uid"), j.getString("tipo"), j.getString("stato"), j.getString("inviata_il"), j.testo("studente"))
+    }
+}
+
+data class SegnalazioneDettaglio(
+    val uid: String,
+    val tipo: String,
+    val stato: String,
+    val dove: String,
+    val daQuando: String,
+    val testo: String,
+    val inviata: String,
+    val motivoChiusura: String,
+    val daGenitore: Boolean,
+    val studente: String?,
+    val docente: String,
+    val ancheUfficio: Boolean,
+    /** Autore e testo delle note interne. */
+    val note: List<Pair<String, String>>,
+) {
+    companion object {
+        fun da(j: JSONObject) = SegnalazioneDettaglio(
+            uid = j.getString("uid"),
+            tipo = j.getString("tipo"),
+            stato = j.getString("stato"),
+            dove = j.optString("dove"),
+            daQuando = j.optString("da_quando"),
+            testo = j.optString("testo"),
+            inviata = j.getString("inviata_il"),
+            motivoChiusura = j.optString("motivo_chiusura"),
+            daGenitore = j.optBoolean("da_genitore"),
+            studente = j.testo("studente"),
+            docente = j.optString("docente_segnalato"),
+            ancheUfficio = j.optBoolean("anche_ufficio_scolastico"),
+            note = j.optJSONArray("note")?.oggetti().orEmpty().map { it.optString("autore") to it.optString("testo") },
+        )
+    }
+}

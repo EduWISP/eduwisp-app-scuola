@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Segnalazioni (ADR-0043): chi le riceve vede in alto «Segnalazioni (n)» con quelle ancora da prendere in carico; elenco, dettaglio, presa in carico, note interne e chiusura con motivo. La voce compare solo a chi ha segnalazioni da vedere.
+
 ## 0.1.2 — 24 dicembre 2026
 
 - Indirizzo della demo aggiornato: `demo.eduwisp.org` non esiste più, ora `demo-school.eduwisp.org` (scuola) e `demo-family.eduwisp.org` (famiglia). / *Demo address updated: `demo.eduwisp.org` no longer exists.*

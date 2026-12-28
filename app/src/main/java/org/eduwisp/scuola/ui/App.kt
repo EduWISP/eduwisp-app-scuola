@@ -66,6 +66,7 @@ import org.eduwisp.scuola.api.Io
 import org.eduwisp.scuola.api.Persona
 import org.eduwisp.scuola.api.Richiesta
 import org.eduwisp.scuola.api.RichiestaBreve
+import org.eduwisp.scuola.api.SegnalazioneBreve
 import org.eduwisp.scuola.api.Tablet
 import org.eduwisp.scuola.api.VoceMenu
 
@@ -145,6 +146,8 @@ private sealed interface Pagina {
     data class DettaglioClasse(val id: Int) : Pagina
     data class DettaglioRichiesta(val id: Int) : Pagina
     data object VediCome : Pagina
+    data object Segnalazioni : Pagina
+    data class Segnalazione(val uid: String) : Pagina
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -156,6 +159,8 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     var pagina by remember { mutableStateOf<Pagina?>(null) }
     var aggiorna by remember { mutableIntStateOf(0) }
     var menuRuoli by remember { mutableStateOf(false) }
+    // Segnalazioni (ADR-0043): la voce compare solo a chi ne ha almeno una da vedere.
+    var segnalazioni by remember { mutableStateOf<List<SegnalazioneBreve>>(emptyList()) }
 
     LaunchedEffect(aggiorna) {
         when (val e = io { sessione.api().io() }) {
@@ -170,6 +175,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
             is Esito.Errore -> if (e.codice == 401) onEsci() else errore = e.messaggio
             is Esito.Rete -> errore = messaggio(e)
         }
+        (io { sessione.api().segnalazioni() } as? Esito.Ok)?.let { segnalazioni = it.valore }
     }
     val dati = io
     Scaffold(
@@ -190,6 +196,12 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                                     aggiorna++
                                 })
                             }
+                        }
+                    }
+                    if (segnalazioni.isNotEmpty()) {
+                        val aperte = segnalazioni.count { it.stato == "ricevuta" }
+                        TextButton(onClick = { pagina = Pagina.Segnalazioni }) {
+                            Text(if (aperte > 0) stringResource(R.string.segn_menu_n, aperte) else stringResource(R.string.segn_menu))
                         }
                     }
                     if (dati?.amministratore == true && dati.vediCome == null) {
@@ -248,6 +260,12 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                 }
                 is Pagina.DettaglioRichiesta -> DettaglioRichiesta(sessione, p.id, solaLettura = dati?.solaLettura == true) {
                     pagina = Pagina.Sezione("richieste")
+                }
+                Pagina.Segnalazioni -> ElencoSegnalazioni(segnalazioni) { pagina = Pagina.Segnalazione(it) }
+                is Pagina.Segnalazione -> Carica(p.uid, { sessione.api().segnalazione(p.uid) }) { d, ricarica ->
+                    DettaglioSegnalazione(sessione, d, dati?.solaLettura == true, onCambiata = { ricarica(); aggiorna++ }) {
+                        pagina = Pagina.Segnalazioni
+                    }
                 }
                 Pagina.VediCome -> VediCome(sessione) {
                     pagina = null

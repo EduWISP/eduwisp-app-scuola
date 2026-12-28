@@ -76,4 +76,27 @@
     <string name="mostra">Mostra</string>
     <string name="nascondi">Nascondi</string>
     <string name="per_quanto">Per quanto tempo serve?</string>
+    <string name="segn_riservate">Riservate: le vedono solo le persone a cui sono indirizzate. Ogni apertura resta nel registro.</string>
+    <string name="segn_nessuna">Nessuna segnalazione.</string>
+    <string name="segn_studente">Studente: %1$s</string>
+    <string name="segn_docente">Docente segnalato: %1$s</string>
+    <string name="segn_da_genitore">Inviata da un genitore.</string>
+    <string name="segn_anche_usr">Riguarda il dirigente: va informato anche l’Ufficio scolastico regionale.</string>
+    <string name="segn_senza_testo">(nessun testo)</string>
+    <string name="segn_chiusa_motivo">Chiusa: %1$s</string>
+    <string name="segn_prendi">Prendo in carico</string>
+    <string name="segn_nota">Nota interna</string>
+    <string name="segn_aggiungi_nota">Aggiungi nota</string>
+    <string name="segn_motivo">Motivo della chiusura</string>
+    <string name="segn_chiudi">Chiudi la segnalazione</string>
+    <string name="segn_tipo_bullismo">Bullismo</string>
+    <string name="segn_tipo_docente">Comportamento di un docente</string>
+    <string name="segn_ricevuta">Ricevuta</string>
+    <string name="segn_in_carico">In carico</string>
+    <string name="segn_chiusa">Chiusa</string>
+    <string name="segn_a_scuola">a scuola</string>
+    <string name="segn_online">online</string>
+    <string name="segn_fuori">fuori da scuola</string>
+    <string name="segn_menu">Segnalazioni</string>
+    <string name="segn_menu_n">Segnalazioni (%1$d)</string>
 </resources>
