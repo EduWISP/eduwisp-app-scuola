@@ -76,4 +76,27 @@
     <string name="mostra">Show</string>
     <string name="nascondi">Hide</string>
     <string name="per_quanto">How long is it needed?</string>
+    <string name="segn_riservate">Confidential: only the people they are addressed to can see them. Every opening is logged.</string>
+    <string name="segn_nessuna">No reports.</string>
+    <string name="segn_studente">Student: %1$s</string>
+    <string name="segn_docente">Teacher reported: %1$s</string>
+    <string name="segn_da_genitore">Sent by a parent.</string>
+    <string name="segn_anche_usr">It concerns the head teacher: the Regional School Office must also be informed.</string>
+    <string name="segn_senza_testo">(no text)</string>
+    <string name="segn_chiusa_motivo">Closed: %1$s</string>
+    <string name="segn_prendi">I\'ll handle it</string>
+    <string name="segn_nota">Internal note</string>
+    <string name="segn_aggiungi_nota">Add note</string>
+    <string name="segn_motivo">Reason for closing</string>
+    <string name="segn_chiudi">Close the report</string>
+    <string name="segn_tipo_bullismo">Bullying</string>
+    <string name="segn_tipo_docente">A teacher\'s behaviour</string>
+    <string name="segn_ricevuta">Received</string>
+    <string name="segn_in_carico">In progress</string>
+    <string name="segn_chiusa">Closed</string>
+    <string name="segn_a_scuola">at school</string>
+    <string name="segn_online">online</string>
+    <string name="segn_fuori">outside school</string>
+    <string name="segn_menu">Reports</string>
+    <string name="segn_menu_n">Reports (%1$d)</string>
 </resources>

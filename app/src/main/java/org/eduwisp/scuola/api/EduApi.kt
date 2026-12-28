@@ -121,6 +121,17 @@ class EduApi(
         JSONObject().put("approva", approva).put("motivo", motivo),
     ) { Richiesta.da(JSONObject(it)) }
 
+    /** Segnalazioni visibili a questo utente (ADR-0043). */
+    fun segnalazioni(): Esito<List<SegnalazioneBreve>> =
+        chiama("GET", url("segnalazioni"), null) { JSONArray(it).oggetti().map(SegnalazioneBreve::da) }
+
+    fun segnalazione(uid: String): Esito<SegnalazioneDettaglio> =
+        chiama("GET", url("segnalazioni/$uid"), null) { SegnalazioneDettaglio.da(JSONObject(it)) }
+
+    /** [azione]: prendi, nota (testo) o chiudi (motivo). */
+    fun azioneSegnalazione(uid: String, azione: String, corpo: Map<String, String>): Esito<Unit> =
+        chiama("POST", url("segnalazioni/$uid/$azione"), JSONObject(corpo)) { }
+
     fun riepilogo(): Esito<Int> = chiama("GET", url("riepilogo"), null) { JSONObject(it).getInt("richieste_in_attesa") }
 
     fun vediComeElenco(ruolo: String, cerca: String = ""): Esito<List<Persona>> =
