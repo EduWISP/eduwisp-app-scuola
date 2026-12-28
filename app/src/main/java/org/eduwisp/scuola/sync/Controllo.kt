@@ -82,7 +82,7 @@ object Controllo {
     }
 
     /** SOS a scuola (ADR-0045/0046): avviso forte, senza nomi perché compare sulla schermata di blocco. */
-    fun notificaSos(context: Context) {
+    fun notificaSos(context: Context, dove: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -99,7 +99,7 @@ object Controllo {
         val n = android.app.Notification.Builder(context, CANALE_SOS)
             .setSmallIcon(R.drawable.ic_eduwisp)
             .setContentTitle(context.getString(R.string.notifica_sos_titolo))
-            .setContentText(context.getString(R.string.notifica_sos_testo))
+            .setContentText(if (dove.isBlank()) context.getString(R.string.notifica_sos_testo) else context.getString(R.string.notifica_sos_dove, dove))
             .setCategory(android.app.Notification.CATEGORY_ALARM)
             .setContentIntent(apri)
             .setAutoCancel(true)
