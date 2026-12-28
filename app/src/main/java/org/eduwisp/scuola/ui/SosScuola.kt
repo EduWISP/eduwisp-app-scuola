@@ -2,6 +2,13 @@
 // Copyright (C) 2026 Michele Salerno e i contributori di EduWISP
 package org.eduwisp.scuola.ui
 
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
 import android.media.RingtoneManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -99,6 +106,8 @@ internal fun DettaglioSos(sessione: Sessione, uid: String, solaLettura: Boolean,
     var sos by remember { mutableStateOf<Sos?>(null) }
     var pianta by remember { mutableStateOf<PiantaSos?>(null) }
     var esito by remember { mutableStateOf("") }
+    var tipo by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     var errore by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(uid) {
         when (val e = withContext(Dispatchers.IO) { sessione.api().sos(uid) }) {
@@ -111,10 +120,11 @@ internal fun DettaglioSos(sessione: Sessione, uid: String, solaLettura: Boolean,
     }
     fun azione(nome: String) {
         scope.launch {
-            when (val e = withContext(Dispatchers.IO) { sessione.api().sosAzione(uid, nome, esito) }) {
+            when (val e = withContext(Dispatchers.IO) { sessione.api().sosAzione(uid, nome, esito, tipo, password) }) {
                 is Esito.Ok -> {
                     sos = e.valore
                     errore = null
+                    password = ""
                 }
                 else -> errore = messaggio(e)
             }
@@ -139,8 +149,36 @@ internal fun DettaglioSos(sessione: Sessione, uid: String, solaLettura: Boolean,
                     Text(stringResource(R.string.sos_vado))
                 }
             }
-            OutlinedTextField(esito, { esito = it.take(1000) }, label = { Text(stringResource(R.string.sos_esito)) }, modifier = Modifier.fillMaxWidth())
-            Button(onClick = { azione("chiudi") }, enabled = esito.isNotBlank()) { Text(stringResource(R.string.sos_chiudi)) }
+            // Archiviazione (mai cancellazione): esito, perché, e firma con la propria password.
+            Text(stringResource(R.string.sos_archivia_titolo), style = MaterialTheme.typography.titleSmall)
+            listOf(
+                "pericolo" to R.string.sos_tipo_pericolo,
+                "falso" to R.string.sos_tipo_falso,
+                "infondato" to R.string.sos_tipo_infondato,
+                "errore" to R.string.sos_tipo_errore,
+                "altro" to R.string.sos_tipo_altro,
+            ).forEach { (k, r) ->
+                Row(Modifier.fillMaxWidth().selectable(selected = tipo == k, onClick = { tipo = k }), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = tipo == k, onClick = { tipo = k })
+                    Text(stringResource(r))
+                }
+            }
+            val minimo = if (tipo == "falso" || tipo == "infondato") 20 else 1
+            OutlinedTextField(esito, { esito = it.take(1000) }, label = { Text(stringResource(R.string.sos_esito)) }, minLines = 3, modifier = Modifier.fillMaxWidth())
+            if (minimo > 1 && esito.trim().length < minimo) Text(stringResource(R.string.sos_spiega_perche), style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(
+                password,
+                { password = it },
+                label = { Text(stringResource(R.string.sos_firma_password)) },
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(stringResource(R.string.sos_firma_spiega), style = MaterialTheme.typography.bodySmall)
+            Button(onClick = { azione("chiudi") }, enabled = tipo.isNotEmpty() && esito.trim().length >= minimo && password.isNotEmpty()) {
+                Text(stringResource(R.string.sos_chiudi))
+            }
         }
         errore?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }

@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.unifiedpush.connector)
     testImplementation(libs.junit)
     testImplementation(libs.json)
 }

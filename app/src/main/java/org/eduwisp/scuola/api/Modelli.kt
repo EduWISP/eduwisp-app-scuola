@@ -243,3 +243,10 @@ data class PiantaSos(
         )
     }
 }
+
+/** Notifiche immediate sul server (ADR-0046). */
+data class PushStato(val disponibili: Boolean, val server: String?, val attive: Boolean) {
+    companion object {
+        fun da(o: JSONObject) = PushStato(o.optBoolean("disponibili"), o.testo("server"), o.optBoolean("attive"))
+    }
+}

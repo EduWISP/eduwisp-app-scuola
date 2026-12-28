@@ -140,9 +140,21 @@ class EduApi(
 
     fun sosPianta(uid: String): Esito<PiantaSos> = chiama("GET", url("sos/$uid/pianta"), null) { PiantaSos.da(JSONObject(it)) }
 
-    /** [azione]: «vado» oppure «chiudi» con [esito]. */
-    fun sosAzione(uid: String, azione: String, esito: String = ""): Esito<Sos> =
-        chiama("POST", url("sos/$uid/$azione"), JSONObject().put("esito", esito)) { Sos.da(JSONObject(it)) }
+    /** [azione]: «vado» oppure «chiudi» (archivia) con [esito], [tipo] e la [password] come firma. */
+    fun sosAzione(uid: String, azione: String, esito: String = "", tipo: String = "", password: String = ""): Esito<Sos> =
+        chiama(
+            "POST",
+            url("sos/$uid/$azione"),
+            JSONObject().put("esito", esito).put("tipo", tipo).put("password", password),
+        ) { Sos.da(JSONObject(it)) }
+
+    // Notifiche immediate (ADR-0046): indirizzo UnifiedPush del ntfy del server.
+    fun pushStato(): Esito<PushStato> = chiama("GET", url("push"), null) { PushStato.da(JSONObject(it)) }
+
+    fun pushRegistra(indirizzo: String): Esito<Unit> =
+        chiama("PUT", url("push"), JSONObject().put("indirizzo", indirizzo)) { }
+
+    fun pushTogli(): Esito<Unit> = chiama("DELETE", url("push"), null) { }
 
     fun riepilogo(): Esito<Int> = chiama("GET", url("riepilogo"), null) { JSONObject(it).getInt("richieste_in_attesa") }
 

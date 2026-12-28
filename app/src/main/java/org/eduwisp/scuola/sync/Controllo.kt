@@ -80,4 +80,33 @@ object Controllo {
             .build()
         nm.notify(1, n)
     }
+
+    /** SOS a scuola (ADR-0045/0046): avviso forte, senza nomi perché compare sulla schermata di blocco. */
+    fun notificaSos(context: Context, dove: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val nm = context.getSystemService(NotificationManager::class.java)
+        val canale = NotificationChannel(CANALE_SOS, context.getString(R.string.canale_sos), NotificationManager.IMPORTANCE_HIGH)
+        canale.setBypassDnd(true)
+        canale.enableVibration(true)
+        nm.createNotificationChannel(canale)
+        val apri = PendingIntent.getActivity(
+            context, 1, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = android.app.Notification.Builder(context, CANALE_SOS)
+            .setSmallIcon(R.drawable.ic_eduwisp)
+            .setContentTitle(context.getString(R.string.notifica_sos_titolo))
+            .setContentText(if (dove.isBlank()) context.getString(R.string.notifica_sos_testo) else context.getString(R.string.notifica_sos_dove, dove))
+            .setCategory(android.app.Notification.CATEGORY_ALARM)
+            .setContentIntent(apri)
+            .setAutoCancel(true)
+            .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+            .build()
+        nm.notify(2, n)
+    }
+
+    private const val CANALE_SOS = "sos"
 }
