@@ -147,6 +147,7 @@ private sealed interface Pagina {
     data class DettaglioRichiesta(val id: Int) : Pagina
     data object VediCome : Pagina
     data object Segnalazioni : Pagina
+    data class Sos(val uid: String) : Pagina
     data class Segnalazione(val uid: String) : Pagina
 }
 
@@ -161,6 +162,9 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     var menuRuoli by remember { mutableStateOf(false) }
     // Segnalazioni (ADR-0043): la voce compare solo a chi ne ha almeno una da vedere.
     var segnalazioni by remember { mutableStateOf<List<SegnalazioneBreve>>(emptyList()) }
+    // SOS (ADR-0045): controllati ogni 15 secondi finché l'app è aperta.
+    var sosAttivi by remember { mutableStateOf<List<org.eduwisp.scuola.api.Sos>>(emptyList()) }
+    ControlloSos(sessione) { sosAttivi = it }
 
     LaunchedEffect(aggiorna) {
         when (val e = io { sessione.api().io() }) {
@@ -233,6 +237,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
         },
     ) { margini ->
         Column(Modifier.padding(margini).fillMaxSize()) {
+            sosAttivi.forEach { s -> BannerSos(s) { pagina = Pagina.Sos(s.uid) } }
             if (dati?.solaLettura == true) {
                 Banner(
                     dati.vediCome?.let { stringResource(R.string.banner_vedi_come, it) } ?: stringResource(R.string.banner_sola_lettura),
@@ -260,6 +265,9 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                 }
                 is Pagina.DettaglioRichiesta -> DettaglioRichiesta(sessione, p.id, solaLettura = dati?.solaLettura == true) {
                     pagina = Pagina.Sezione("richieste")
+                }
+                is Pagina.Sos -> DettaglioSos(sessione, p.uid, dati?.solaLettura == true) {
+                    pagina = dati?.menu?.firstOrNull()?.let { Pagina.Sezione(it.id) }
                 }
                 Pagina.Segnalazioni -> ElencoSegnalazioni(segnalazioni) { pagina = Pagina.Segnalazione(it) }
                 is Pagina.Segnalazione -> Carica(p.uid, { sessione.api().segnalazione(p.uid) }) { d, ricarica ->

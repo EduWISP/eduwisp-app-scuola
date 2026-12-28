@@ -132,6 +132,18 @@ class EduApi(
     fun azioneSegnalazione(uid: String, azione: String, corpo: Map<String, String>): Esito<Unit> =
         chiama("POST", url("segnalazioni/$uid/$azione"), JSONObject(corpo)) { }
 
+    /** SOS attivi visibili a questo utente (ADR-0045). */
+    fun sosAttivi(): Esito<List<Sos>> =
+        chiama("GET", url("sos"), null) { JSONObject(it).getJSONArray("attivi").oggetti().map(Sos::da) }
+
+    fun sos(uid: String): Esito<Sos> = chiama("GET", url("sos/$uid"), null) { Sos.da(JSONObject(it)) }
+
+    fun sosPianta(uid: String): Esito<PiantaSos> = chiama("GET", url("sos/$uid/pianta"), null) { PiantaSos.da(JSONObject(it)) }
+
+    /** [azione]: «vado» oppure «chiudi» con [esito]. */
+    fun sosAzione(uid: String, azione: String, esito: String = ""): Esito<Sos> =
+        chiama("POST", url("sos/$uid/$azione"), JSONObject().put("esito", esito)) { Sos.da(JSONObject(it)) }
+
     fun riepilogo(): Esito<Int> = chiama("GET", url("riepilogo"), null) { JSONObject(it).getInt("richieste_in_attesa") }
 
     fun vediComeElenco(ruolo: String, cerca: String = ""): Esito<List<Persona>> =
