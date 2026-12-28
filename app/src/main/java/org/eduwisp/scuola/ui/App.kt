@@ -45,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -62,6 +63,8 @@ import org.eduwisp.scuola.Sessione
 import org.eduwisp.scuola.api.Classe
 import org.eduwisp.scuola.api.ClasseBreve
 import org.eduwisp.scuola.api.Esito
+import org.eduwisp.scuola.api.PushStato
+import org.eduwisp.scuola.push.Push
 import org.eduwisp.scuola.api.Io
 import org.eduwisp.scuola.api.Persona
 import org.eduwisp.scuola.api.Richiesta
@@ -165,6 +168,9 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     // SOS (ADR-0045): controllati ogni 15 secondi finché l'app è aperta.
     var sosAttivi by remember { mutableStateOf<List<org.eduwisp.scuola.api.Sos>>(emptyList()) }
     ControlloSos(sessione) { sosAttivi = it }
+    // Notifiche immediate (ADR-0046): stato sul server, per spiegare come attivarle.
+    val contesto = LocalContext.current
+    var push by remember { mutableStateOf<PushStato?>(null) }
 
     LaunchedEffect(aggiorna) {
         when (val e = io { sessione.api().io() }) {
@@ -180,6 +186,8 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
             is Esito.Rete -> errore = messaggio(e)
         }
         (io { sessione.api().segnalazioni() } as? Esito.Ok)?.let { segnalazioni = it.valore }
+        if (Push.preferenze(contesto).getString(Push.INDIRIZZO, null) != null) Push.inviaIndirizzo(contesto)
+        (io { sessione.api().pushStato() } as? Esito.Ok)?.let { push = it.valore }
     }
     val dati = io
     Scaffold(
@@ -213,6 +221,7 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
                     }
                     TextButton(onClick = {
                         scope.launch {
+                            Push.disattiva(contesto)
                             io { sessione.api().esci() }
                             onEsci()
                         }
@@ -238,6 +247,11 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     ) { margini ->
         Column(Modifier.padding(margini).fillMaxSize()) {
             sosAttivi.forEach { s -> BannerSos(s) { pagina = Pagina.Sos(s.uid) } }
+            push?.let { st ->
+                if (st.disponibili && !st.attive && dati?.solaLettura != true) {
+                    RiquadroPush(st, contesto) { aggiorna++ }
+                }
+            }
             if (dati?.solaLettura == true) {
                 Banner(
                     dati.vediCome?.let { stringResource(R.string.banner_vedi_come, it) } ?: stringResource(R.string.banner_sola_lettura),
@@ -596,4 +610,25 @@ private fun voceTitolo(v: VoceMenu): String = when (v.id) {
     "richieste" -> stringResource(R.string.menu_richieste)
     "figli" -> stringResource(R.string.menu_figli)
     else -> v.titolo
+}
+
+@Composable
+private fun RiquadroPush(stato: PushStato, contesto: android.content.Context, onCambiato: () -> Unit) {
+    val server = stato.server.orEmpty()
+    val errore = Push.preferenze(contesto).getString(Push.ERRORE, null)
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.push_titolo), style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (errore != null) stringResource(R.string.push_errore, errore, server) else stringResource(R.string.push_spiega, server),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (Push.distributoreInstallato(contesto)) {
+                TextButton(onClick = {
+                    (contesto as? android.app.Activity)?.let { Push.attiva(it) }
+                    onCambiato()
+                }) { Text(stringResource(R.string.push_attiva)) }
+            }
+        }
+    }
 }

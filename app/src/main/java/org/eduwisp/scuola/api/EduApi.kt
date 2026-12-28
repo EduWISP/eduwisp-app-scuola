@@ -144,6 +144,14 @@ class EduApi(
     fun sosAzione(uid: String, azione: String, esito: String = ""): Esito<Sos> =
         chiama("POST", url("sos/$uid/$azione"), JSONObject().put("esito", esito)) { Sos.da(JSONObject(it)) }
 
+    // Notifiche immediate (ADR-0046): indirizzo UnifiedPush del ntfy del server.
+    fun pushStato(): Esito<PushStato> = chiama("GET", url("push"), null) { PushStato.da(JSONObject(it)) }
+
+    fun pushRegistra(indirizzo: String): Esito<Unit> =
+        chiama("PUT", url("push"), JSONObject().put("indirizzo", indirizzo)) { }
+
+    fun pushTogli(): Esito<Unit> = chiama("DELETE", url("push"), null) { }
+
     fun riepilogo(): Esito<Int> = chiama("GET", url("riepilogo"), null) { JSONObject(it).getInt("richieste_in_attesa") }
 
     fun vediComeElenco(ruolo: String, cerca: String = ""): Esito<List<Persona>> =

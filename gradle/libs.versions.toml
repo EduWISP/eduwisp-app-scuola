@@ -3,12 +3,14 @@
 agp = "9.5.3"
 kotlin = "2.4.21"
 work = "2.12.0"
+unifiedpush = "3.3.6"
 junit = "4.13.2"
 json = "20261213"
 composeBom = "2026.12.00"
 activityCompose = "1.13.1"
 
 [libraries]
+unifiedpush-connector = { module = "org.unifiedpush.android:connector", version.ref = "unifiedpush" }
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
