@@ -106,7 +106,7 @@
     <string name="sos_chiuso">SOS chiuso.</string>
     <string name="sos_vado">Sto andando</string>
     <string name="sos_esito">Com’è andata (una riga)</string>
-    <string name="sos_chiudi">Chiudi l’SOS</string>
+    <string name="sos_chiudi">Archivia l’SOS</string>
     <string name="caricamento">Caricamento…</string>
     <string name="canale_sos">Allarmi SOS</string>
     <string name="notifica_sos_titolo">SOS a scuola</string>
@@ -116,4 +116,13 @@
     <string name="push_attiva">Attiva</string>
     <string name="push_errore">Il server non ha accettato l\'indirizzo: %1$s. Nell\'app ntfy il server predefinito deve essere %2$s.</string>
     <string name="notifica_sos_dove">Allarme: uno studente chiede aiuto in %1$s. Apri l\'app.</string>
+    <string name="sos_archivia_titolo">Archivia l’SOS (resta conservato, non si cancella)</string>
+    <string name="sos_tipo_pericolo">Pericolo reale</string>
+    <string name="sos_tipo_falso">Falso allarme</string>
+    <string name="sos_tipo_infondato">Infondato</string>
+    <string name="sos_tipo_errore">Errore dello studente</string>
+    <string name="sos_tipo_altro">Altro</string>
+    <string name="sos_spiega_perche">Spiega perché lo consideri falso o infondato (almeno 20 caratteri).</string>
+    <string name="sos_firma_password">La tua password (firma)</string>
+    <string name="sos_firma_spiega">Confermando con la tua password firmi l’archiviazione: il tuo nome, la data e la motivazione restano sigillati e consultabili dalle autorità.</string>
 </resources>

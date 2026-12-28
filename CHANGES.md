@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- SOS: la chiusura diventa archiviazione firmata (esito, motivazione, conferma con la propria password); l'SOS non si cancella più. / *Signed SOS archiving.*
+
 - Notifiche immediate (ADR-0046): con l'app ntfy configurata sul server della scuola, l'SOS arriva anche ad app chiusa, con una notifica d'allarme senza nomi. Un riquadro spiega come attivarle. Libreria UnifiedPush connector 3.3.6 (Apache 2.0). / *Immediate SOS notifications through UnifiedPush and the school's own ntfy.*
 
 ## 0.2.0 — 2026-12-28
