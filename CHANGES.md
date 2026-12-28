@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+## 0.2.0 — 2026-12-28
+
 - SOS (ADR-0045, proposta): con l'app aperta controlla gli SOS ogni 15 secondi; banner rosso in cima a ogni pagina con suono d'allarme, dettaglio con zona e pianta disegnata, «Sto andando» e chiusura con una riga di esito.
 
 - Segnalazioni (ADR-0043): chi le riceve vede in alto «Segnalazioni (n)» con quelle ancora da prendere in carico; elenco, dettaglio, presa in carico, note interne e chiusura con motivo. La voce compare solo a chi ha segnalazioni da vedere.
