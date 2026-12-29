@@ -36,7 +36,7 @@ class Sessione(context: Context) {
 
     val connesso: Boolean get() = token != null
 
-    fun api() = EduApi(server, { token }, { ruolo })
+    fun api() = EduApi(server, { token }, { ruolo }, firma = org.eduwisp.scuola.firma.Firmatore::firma)
 
     fun esci() = prefs.edit().remove("token").remove("ruolo").remove("ultime_in_attesa").apply()
 

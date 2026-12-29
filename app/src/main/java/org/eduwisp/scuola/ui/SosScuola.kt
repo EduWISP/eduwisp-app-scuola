@@ -118,8 +118,12 @@ internal fun DettaglioSos(sessione: Sessione, uid: String, solaLettura: Boolean,
             else -> errore = messaggio(e)
         }
     }
+    val contestoFirma = LocalContext.current
+    val titoloFirma = stringResource(R.string.conferma_firma)
     fun azione(nome: String) {
         scope.launch {
+            val att = contestoFirma as? android.app.Activity
+            if (att != null && !org.eduwisp.scuola.firma.Firmatore.conferma(att, titoloFirma)) return@launch
             when (val e = withContext(Dispatchers.IO) { sessione.api().sosAzione(uid, nome, esito, tipo, password) }) {
                 is Esito.Ok -> {
                     sos = e.valore

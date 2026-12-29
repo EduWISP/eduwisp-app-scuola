@@ -60,11 +60,15 @@ internal fun ElencoSegnalazioni(elenco: List<SegnalazioneBreve>, onApri: (String
 @Composable
 internal fun DettaglioSegnalazione(sessione: Sessione, d: SegnalazioneDettaglio, solaLettura: Boolean, onCambiata: () -> Unit, onIndietro: () -> Unit) {
     val scope = rememberCoroutineScope()
+    val contesto = androidx.compose.ui.platform.LocalContext.current
+    val titoloFirma = stringResource(R.string.conferma_firma)
     var nota by remember { mutableStateOf("") }
     var motivo by remember { mutableStateOf("") }
     var errore by remember { mutableStateOf<String?>(null) }
     fun azione(nome: String, corpo: Map<String, String> = emptyMap()) {
         scope.launch {
+            val att = contesto as? android.app.Activity
+            if (att != null && !org.eduwisp.scuola.firma.Firmatore.conferma(att, titoloFirma)) return@launch
             val e = withContext(Dispatchers.IO) { sessione.api().azioneSegnalazione(d.uid, nome, corpo) }
             if (e is Esito.Ok) {
                 nota = ""

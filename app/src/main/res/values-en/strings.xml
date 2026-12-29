@@ -125,4 +125,5 @@
     <string name="sos_spiega_perche">Explain why you consider it false or unfounded (at least 20 characters).</string>
     <string name="sos_firma_password">Your password (signature)</string>
     <string name="sos_firma_spiega">By confirming with your password you sign the archiving: your name, the date and the reason are sealed and available to the authorities.</string>
+    <string name="conferma_firma">Confirm with fingerprint or PIN: the action is signed</string>
 </resources>
