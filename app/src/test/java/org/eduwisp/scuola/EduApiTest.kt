@@ -81,3 +81,32 @@ class EduApiTest {
         assertFalse(nuoveDaNotificare(2, 2))
     }
 }
+
+class FirmaTest {
+    @Test
+    fun `azioni firmate con ora e impronta del corpo`() {
+        var ricevute: Map<String, String> = emptyMap()
+        var firmato: ByteArray? = null
+        val t = object : org.eduwisp.scuola.api.Trasporto {
+            override fun scambia(metodo: String, url: String, token: String?, corpo: String?) = 200 to "{}"
+            override fun scambiaCon(metodo: String, url: String, token: String?, corpo: String?, intestazioni: Map<String, String>): Pair<Int, String> {
+                ricevute = intestazioni
+                return 200 to "{}"
+            }
+        }
+        val api = EduApi("https://x", { "tok" }, { 3 }, firma = { firmato = it; "FIRMA" }, adesso = { 1000L }, trasporto = t)
+        api.azioneSegnalazione("u1", "prendi", emptyMap())
+        assertEquals(mapOf("X-EduWISP-Ora" to "1000", "X-EduWISP-Firma" to "FIRMA"), ricevute)
+        val atteso = org.eduwisp.scuola.api.testoDaFirmare("POST", "/api/app/v1/segnalazioni/u1/prendi", 1000L, "{}")
+        assertTrue(atteso.contentEquals(firmato))
+        // Le letture non si firmano.
+        api.chiaveRegistrata()
+        assertEquals(emptyMap<String, String>(), ricevute)
+    }
+
+    @Test
+    fun `testo da firmare come sul server`() {
+        val t = String(org.eduwisp.scuola.api.testoDaFirmare("POST", "/p", 5L, ""), Charsets.UTF_8)
+        assertEquals("POST\n/p\n5\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", t)
+    }
+}

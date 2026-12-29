@@ -2,6 +2,8 @@
 
 ## Non rilasciato / Unreleased
 
+- Firma di ogni azione (ADR-0047): chiave ECDSA P-256 nel chip sicuro del telefono, registrata sul server dopo l'accesso; prima di prendere in carico, annotare, chiudere una segnalazione o agire su un SOS l'app chiede impronta, volto o PIN (Android 11+). / *Every action signed by the phone.*
+
 - SOS: la chiusura diventa archiviazione firmata (esito, motivazione, conferma con la propria password); l'SOS non si cancella più. / *Signed SOS archiving.*
 
 - Notifiche immediate (ADR-0046): con l'app ntfy configurata sul server della scuola, l'SOS arriva anche ad app chiusa, con una notifica d'allarme senza nomi. Un riquadro spiega come attivarle. Libreria UnifiedPush connector 3.3.6 (Apache 2.0). / *Immediate SOS notifications through UnifiedPush and the school's own ntfy.*

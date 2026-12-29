@@ -21,10 +21,18 @@ sealed interface Esito<out T> {
 fun interface Trasporto {
     @Throws(IOException::class)
     fun scambia(metodo: String, url: String, token: String?, corpo: String?): Pair<Int, String>
+
+    /** Come [scambia], con intestazioni in più (la firma dell'azione, ADR-0047). */
+    @Throws(IOException::class)
+    fun scambiaCon(metodo: String, url: String, token: String?, corpo: String?, intestazioni: Map<String, String>): Pair<Int, String> =
+        scambia(metodo, url, token, corpo)
 }
 
 class HttpTrasporto(private val timeoutMs: Int = 20_000) : Trasporto {
-    override fun scambia(metodo: String, url: String, token: String?, corpo: String?): Pair<Int, String> {
+    override fun scambia(metodo: String, url: String, token: String?, corpo: String?): Pair<Int, String> =
+        scambiaCon(metodo, url, token, corpo, emptyMap())
+
+    override fun scambiaCon(metodo: String, url: String, token: String?, corpo: String?, intestazioni: Map<String, String>): Pair<Int, String> {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.requestMethod = metodo
@@ -33,6 +41,7 @@ class HttpTrasporto(private val timeoutMs: Int = 20_000) : Trasporto {
             c.instanceFollowRedirects = false
             c.setRequestProperty("Accept", "application/json")
             token?.let { c.setRequestProperty("Authorization", "Bearer $it") }
+            intestazioni.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (corpo != null) {
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
@@ -54,6 +63,9 @@ class EduApi(
     server: String,
     private val token: () -> String?,
     private val ruolo: () -> Int? = { null },
+    /** Firma con la chiave del telefono (ADR-0047); null se il telefono non ha ancora una chiave. */
+    private val firma: (ByteArray) -> String? = { null },
+    private val adesso: () -> Long = { System.currentTimeMillis() / 1000 },
     private val trasporto: Trasporto = HttpTrasporto(),
 ) {
     private val base = server.trimEnd('/') + "/api/app/v1/"
@@ -66,9 +78,11 @@ class EduApi(
         return base + percorso + if (query.isEmpty()) "" else "?$query"
     }
 
-    private fun <T> chiama(metodo: String, url: String, corpo: JSONObject?, leggi: (String) -> T): Esito<T> {
+    private fun <T> chiama(metodo: String, url: String, corpo: JSONObject?, firmata: Boolean = false, leggi: (String) -> T): Esito<T> {
+        val testoCorpo = corpo?.toString()
+        val intestazioni = if (firmata) intestazioniFirma(metodo, url, testoCorpo) else emptyMap()
         val (codice, testo) = try {
-            trasporto.scambia(metodo, url, token(), corpo?.toString())
+            trasporto.scambiaCon(metodo, url, token(), testoCorpo, intestazioni)
         } catch (e: IOException) {
             return Esito.Rete(e.message ?: e.javaClass.simpleName)
         }
@@ -84,6 +98,12 @@ class EduApi(
         } catch (e: JSONException) {
             Esito.Rete("risposta non valida (HTTP $codice)")
         }
+    }
+
+    private fun intestazioniFirma(metodo: String, url: String, corpo: String?): Map<String, String> {
+        val ora = adesso()
+        val f = firma(testoDaFirmare(metodo, URL(url).path, ora, corpo)) ?: return emptyMap()
+        return mapOf("X-EduWISP-Ora" to ora.toString(), "X-EduWISP-Firma" to f)
     }
 
     fun accedi(utente: String, password: String, telefono: String): Esito<String> = chiama(
@@ -130,7 +150,7 @@ class EduApi(
 
     /** [azione]: prendi, nota (testo) o chiudi (motivo). */
     fun azioneSegnalazione(uid: String, azione: String, corpo: Map<String, String>): Esito<Unit> =
-        chiama("POST", url("segnalazioni/$uid/$azione"), JSONObject(corpo)) { }
+        chiama("POST", url("segnalazioni/$uid/$azione"), JSONObject(corpo), firmata = true) { }
 
     /** SOS attivi visibili a questo utente (ADR-0045). */
     fun sosAttivi(): Esito<List<Sos>> =
@@ -146,7 +166,14 @@ class EduApi(
             "POST",
             url("sos/$uid/$azione"),
             JSONObject().put("esito", esito).put("tipo", tipo).put("password", password),
+            firmata = true,
         ) { Sos.da(JSONObject(it)) }
+
+    // Chiave di firma del telefono (ADR-0047).
+    fun chiaveRegistrata(): Esito<Boolean> = chiama("GET", url("chiave"), null) { JSONObject(it).getBoolean("registrata") }
+
+    fun registraChiave(pubblica: String): Esito<Unit> =
+        chiama("PUT", url("chiave"), JSONObject().put("chiave", pubblica)) { }
 
     // Notifiche immediate (ADR-0046): indirizzo UnifiedPush del ntfy del server.
     fun pushStato(): Esito<PushStato> = chiama("GET", url("push"), null) { PushStato.da(JSONObject(it)) }
@@ -172,3 +199,11 @@ class EduApi(
 fun JSONArray.oggetti(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 
 fun JSONObject.testo(nome: String): String? = if (isNull(nome)) null else optString(nome).takeIf { it.isNotEmpty() }
+
+
+/** Testo firmato dal telefono: METODO, percorso, ora e SHA-256 del corpo (ADR-0047). */
+fun testoDaFirmare(metodo: String, percorso: String, ora: Long, corpo: String?): ByteArray {
+    val h = java.security.MessageDigest.getInstance("SHA-256").digest((corpo ?: "").toByteArray(Charsets.UTF_8))
+    val esa = h.joinToString("") { "%02x".format(it) }
+    return "$metodo\n$percorso\n$ora\n$esa".toByteArray(Charsets.UTF_8)
+}

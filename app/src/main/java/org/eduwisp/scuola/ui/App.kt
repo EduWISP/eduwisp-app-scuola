@@ -168,6 +168,8 @@ private fun Principale(sessione: Sessione, onEsci: () -> Unit) {
     // SOS (ADR-0045): controllati ogni 15 secondi finché l'app è aperta.
     var sosAttivi by remember { mutableStateOf<List<org.eduwisp.scuola.api.Sos>>(emptyList()) }
     ControlloSos(sessione) { sosAttivi = it }
+    // Firma di ogni azione (ADR-0047): chiave del telefono registrata sul server.
+    LaunchedEffect(Unit) { io { org.eduwisp.scuola.firma.Firmatore.assicura(sessione) } }
     // Notifiche immediate (ADR-0046): stato sul server, per spiegare come attivarle.
     val contesto = LocalContext.current
     var push by remember { mutableStateOf<PushStato?>(null) }

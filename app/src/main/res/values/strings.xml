@@ -125,4 +125,5 @@
     <string name="sos_spiega_perche">Spiega perché lo consideri falso o infondato (almeno 20 caratteri).</string>
     <string name="sos_firma_password">La tua password (firma)</string>
     <string name="sos_firma_spiega">Confermando con la tua password firmi l’archiviazione: il tuo nome, la data e la motivazione restano sigillati e consultabili dalle autorità.</string>
+    <string name="conferma_firma">Conferma con impronta o PIN: l\'azione viene firmata</string>
 </resources>
